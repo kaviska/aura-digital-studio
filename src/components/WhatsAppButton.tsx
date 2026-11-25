@@ -45,7 +45,7 @@ export function WhatsAppButton() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.9 }}
             transition={{ type: "spring", stiffness: 300, damping: 24 }}
-            className="relative w-64 rounded-2xl border border-border/60 bg-card p-4 pr-8 text-sm shadow-2xl"
+            className="relative w-56 rounded-2xl sm:w-64 border border-border/60 bg-card p-4 pr-8 text-sm shadow-2xl"
           >
             <button
               type="button"
@@ -83,9 +83,8 @@ export function WhatsAppButton() {
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.95 }}
         onClick={dismiss}
-        className="relative flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_10px_30px_-5px_rgba(37,211,102,0.6)]"
+        className="wa-pulse relative flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_10px_30px_-5px_rgba(37,211,102,0.6)]"
       >
-        <span className="absolute inset-0 animate-ping rounded-full bg-[#25D366] opacity-30" />
         <WhatsAppIcon className="relative h-7 w-7" />
       </motion.a>
     </div>

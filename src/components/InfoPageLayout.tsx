@@ -16,7 +16,7 @@ type RelatedLink = { title: string; href: string };
 /** One shared layout for service detail pages and legal pages. */
 export function InfoPageLayout({ page, related = [] }: { page: InfoPage; related?: RelatedLink[] }) {
   return (
-    <div className="min-h-screen bg-background">
+    <div className="page-wrap min-h-screen bg-background">
       <PageEffects />
 
       {/* Compact top bar */}

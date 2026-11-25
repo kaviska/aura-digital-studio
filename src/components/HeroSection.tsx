@@ -90,12 +90,12 @@ function RotatingWord() {
     <span className="relative inline-grid align-bottom">
       {/* Invisible longest word reserves width so the line never jumps */}
       <span className="invisible col-start-1 row-start-1">Stunning</span>
-      <AnimatePresence mode="wait">
+      <AnimatePresence initial={false}>
         <motion.span
           key={rotatingWords[index]}
-          initial={{ y: "60%", opacity: 0, filter: "blur(8px)" }}
+          initial={{ y: "60%", opacity: 0, filter: "blur(4px)" }}
           animate={{ y: "0%", opacity: 1, filter: "blur(0px)" }}
-          exit={{ y: "-60%", opacity: 0, filter: "blur(8px)" }}
+          exit={{ y: "-60%", opacity: 0, filter: "blur(4px)" }}
           transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
           className="gradient-text col-start-1 row-start-1"
         >
@@ -170,7 +170,7 @@ export function HeroSection() {
       <motion.div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: spotlight }} />
 
       {/* Falling light beams */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+      <div aria-hidden className="pointer-events-none absolute inset-0 hidden overflow-hidden md:block">
         {beams.map((beam) => (
           <span
             key={beam.left}
