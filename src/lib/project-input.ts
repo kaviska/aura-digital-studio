@@ -3,6 +3,8 @@ import { encryptCredential, type ProjectCredential, type ProjectDocument } from 
 export function parseProject(body: Record<string, unknown>, existing?: ProjectDocument) {
   const title = String(body.title || "").trim();
   const description = String(body.description || "").trim();
+  const titleJa = String(body.titleJa || "").trim();
+  const descriptionJa = String(body.descriptionJa || "").trim();
   const image = String(body.image || "").trim();
   const category = String(body.category || "Web Apps").trim();
   const techStack = Array.isArray(body.techStack)
@@ -34,6 +36,9 @@ export function parseProject(body: Record<string, unknown>, existing?: ProjectDo
   return {
     title,
     description,
+    // Japanese translations are optional; empty means "show English".
+    titleJa: titleJa || null,
+    descriptionJa: descriptionJa || null,
     image,
     category,
     techStack,

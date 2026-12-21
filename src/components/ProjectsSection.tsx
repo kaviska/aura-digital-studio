@@ -1,13 +1,26 @@
 import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { useEffect, useState, type MouseEvent } from "react";
 import { ArrowUpRight, ImageOff } from "lucide-react";
+import { useLanguage } from "@/i18n/LanguageProvider";
+import { HeadingText } from "@/i18n/HeadingText";
 
 const categories = ["All", "POS Systems", "E-commerce", "Web Apps", "WordPress"];
+
+/** Category values stay in English (they are stored on projects); only the labels are translated. */
+const categoryKeys: Record<string, string> = {
+  All: "projects.category.all",
+  "POS Systems": "projects.category.pos",
+  "E-commerce": "projects.category.ecommerce",
+  "Web Apps": "projects.category.webapps",
+  WordPress: "projects.category.wordpress",
+};
 
 const fallbackProjects = [
   {
     id: 1,
     title: "POS System",
+    titleJa: "POSシステム",
+    descriptionJa: "管理ダッシュボードを備えたWebベースのPOSシステム。在庫管理、売上管理、ユーザー認証に対応しています。デモは admin@example.com / password でログインできます。",
     description: "A comprehensive web-based Point of Sale system with admin dashboard. Features include inventory management, sales tracking, and user authentication. Login with admin@example.com / password for demo access.",
     image: "/groccery.svg",
     category: "POS Systems",
@@ -19,6 +32,8 @@ const fallbackProjects = [
   {
     id: 2,
     title: "Restaurant POS System",
+    titleJa: "飲食店向けPOSシステム",
+    descriptionJa: "管理者・キッチン・レジ・ホールスタッフの役割ごとにアクセスを分けた、マルチロール対応の飲食店向けPOS。権限管理、注文管理、キッチンディスプレイ、リアルタイム更新に対応しています。",
     description: "Multi-role restaurant POS system with separate access for Admin, Kitchen, Cashier, and Waiter. Features role-based permissions, order management, kitchen display system, and real-time updates.",
     image: "/resturant.avif",
     category: "POS Systems",
@@ -30,6 +45,8 @@ const fallbackProjects = [
   {
     id: 3,
     title: "Japanese E-Commerce",
+    titleJa: "日本向けECサイト",
+    descriptionJa: "WooCommerceで構築した日本向けECプラットフォーム。多言語対応、国内決済サービスとの連携、独自の商品カタログ管理を備えています。",
     description: "A comprehensive Japanese e-commerce platform built with WooCommerce. Features include multi-language support, Japanese payment gateways, and custom product catalog management.",
     image: "/groccery.svg",
     category: "E-commerce",
@@ -41,6 +58,8 @@ const fallbackProjects = [
   {
     id: 4,
     title: "Japanese Car Sales",
+    titleJa: "日本の中古車販売サイト",
+    descriptionJa: "高度な検索フィルター、車両情報の管理、問い合わせ機能を備えた自動車販売サイト。車両比較、詳細スペック表示、問い合わせフォームに対応しています。",
     description: "Japanese car dealership website with advanced search filters, car listings management, and inquiry system. Features include vehicle comparison, detailed specifications, and contact forms.",
     image: "/car.webp",
     category: "Web Apps",
@@ -52,6 +71,8 @@ const fallbackProjects = [
    {
     id: 7,
     title: "Next.js E-Commerce",
+    titleJa: "Next.js ECサイト",
+    descriptionJa: "Next.jsで構築したモダンなECサイト。商品カタログ、カート、ユーザー認証、レスポンシブデザインを搭載。状態管理にRedux、UIにMaterial-UIを採用しています。",
     description: "Modern e-commerce website built with Next.js featuring product catalog, shopping cart, user authentication, and responsive design. Includes Redux for state management and Material-UI components.",
     image: "/e-commerce-img.avif",
     category: "E-commerce",
@@ -63,6 +84,8 @@ const fallbackProjects = [
    {
     id: 9,
     title: "ERP System",
+    titleJa: "ERPシステム",
+    descriptionJa: "旅行代理店向けに構築した、12の専用パネルを持つ総合ERPシステム。PDF・Excel出力、請求書の自動作成、会計管理機能により旅行業務を効率化します。",
    
     image: "/dashboard.png",
     description: "Comprehensive ERP system built for travel agencies featuring 12 specialized panels. Includes export functionality to PDF and Excel, automated invoice generation, and complete account management system for streamlined travel business operations.",
@@ -75,6 +98,8 @@ const fallbackProjects = [
   {
     id: 10,
     title: "CV Review Expert",
+    titleJa: "CV Review Expert",
+    descriptionJa: "AIが履歴書を分析し、改善点やおすすめを提示するCVレビューサービス。自動分析、パーソナライズされた提案、書式のアドバイスを提供します。",
     description: "AI-powered CV review platform that provides intelligent feedback and recommendations to improve your resume. Features include automated analysis, personalized suggestions, and professional formatting tips.",
     image: "/cvreview.jpeg",
     category: "Web Apps",
@@ -98,6 +123,8 @@ const fallbackProjects = [
   {
     id: 11,
     title: "Aayubo Events",
+    titleJa: "Aayubo Events",
+    descriptionJa: "イベント主催者と参加者のためのオンラインチケット販売プラットフォーム。スムーズな予約フローとイベント管理ツールを備えています。",
     description: "Online ticketing platform for event organizers and attendees with streamlined booking flows and event management tools.",
     image: "/download (15).jpg",
     category: "Web Apps",
@@ -109,6 +136,8 @@ const fallbackProjects = [
   {
     id: 12,
     title: "TapID Platform",
+    titleJa: "TapID プラットフォーム",
+    descriptionJa: "NFCカードの発行プラットフォーム。スマートなデジタル名刺の作成・管理、迅速な発行、プロフィール連携に対応しています。",
     description: "NFC card generation platform for creating and managing smart digital cards with fast provisioning and profile linking.",
     image: "/download (16).jpg",
     category: "Web Apps",
@@ -120,6 +149,8 @@ const fallbackProjects = [
   {
     id: 13,
     title: "Rentify",
+    titleJa: "Rentify",
+    descriptionJa: "レンタル品の出品、空き状況、予約をひとつのダッシュボードで管理できるレンタル管理プラットフォーム。",
     description: "Item rental management platform for tracking listings, availability, and bookings in one central dashboard.",
     image: "/download (17).jpg",
     category: "Web Apps",
@@ -139,6 +170,8 @@ type Project = {
   category: string;
   techStack: string[];
   liveUrl?: string;
+  titleJa?: string | null;
+  descriptionJa?: string | null;
 };
 
 function ProjectImage({ src, alt }: { src: string; alt: string }) {
@@ -165,6 +198,10 @@ function ProjectImage({ src, alt }: { src: string; alt: string }) {
 }
 
 function ProjectCard({ project, index }: { project: Project; index: number }) {
+  const { t, pick } = useLanguage();
+  const title = pick(project.title, project.titleJa);
+  const description = pick(project.description, project.descriptionJa);
+  const categoryLabel = categoryKeys[project.category] ? t(categoryKeys[project.category]) : project.category;
   // Subtle 3D tilt for mouse users; touch devices never fire mousemove so cards stay flat.
   const x = useMotionValue(0);
   const y = useMotionValue(0);
@@ -197,11 +234,11 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
     >
       {/* No backdrop-filter on the image area: iOS Safari can drop images under blurred, clipped, transformed layers. */}
       <div className="relative aspect-[16/10] overflow-hidden rounded-t-2xl bg-secondary [transform:translateZ(0)]">
-        <ProjectImage src={project.image} alt={project.title} />
+        <ProjectImage src={project.image} alt={title} />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-card/80 to-transparent" />
 
         <span className="absolute left-4 top-4 rounded-full bg-background/85 px-3 py-1 text-xs font-semibold text-primary shadow-sm">
-          {project.category}
+          {categoryLabel}
         </span>
 
         {project.liveUrl && (
@@ -209,7 +246,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
             href={project.liveUrl}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={`Open ${project.title} live site`}
+            aria-label={`Open ${title} live site`}
             className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-r from-cyan to-accent text-primary-foreground shadow-lg transition-all duration-300 hover:scale-110 md:-translate-y-2 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100"
           >
             <ArrowUpRight className="h-5 w-5" />
@@ -219,9 +256,9 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
 
       <div className="relative flex flex-1 flex-col p-6">
         <h3 className="mb-2 font-display text-xl font-bold transition-colors group-hover:text-cyan">
-          {project.title}
+          {title}
         </h3>
-        <p className="mb-5 line-clamp-3 text-sm text-muted-foreground">{project.description}</p>
+        <p className="mb-5 line-clamp-3 text-sm text-muted-foreground">{description}</p>
 
         <div className="mt-auto flex flex-wrap gap-2">
           {project.techStack.map((tech) => (
@@ -238,7 +275,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
             rel="noopener noreferrer"
             className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-cyan transition-all group-hover:gap-2.5"
           >
-            View live project
+            {t("projects.viewLive")}
             <ArrowUpRight className="h-4 w-4" />
           </a>
         )}
@@ -248,6 +285,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
 }
 
 export function ProjectsSection() {
+  const { t } = useLanguage();
   const [activeCategory, setActiveCategory] = useState("All");
   const [projects, setProjects] = useState<Project[]>(fallbackProjects);
 
@@ -284,12 +322,12 @@ export function ProjectsSection() {
           transition={{ duration: 0.6 }}
           className="mb-10 text-center md:mb-12"
         >
-          <span className="section-eyebrow">Our Portfolio</span>
+          <span className="section-eyebrow">{t("projects.eyebrow")}</span>
           <h2 className="mb-6 font-display text-3xl font-bold sm:text-4xl md:text-5xl">
-            Featured <span className="gradient-text">Projects</span>
+            <HeadingText prefix="projects" />
           </h2>
           <p className="mx-auto max-w-2xl text-lg text-muted-foreground">
-            Real products running in production. Explore what we've shipped for our clients.
+            {t("projects.subtitle")}
           </p>
         </motion.div>
 
@@ -314,7 +352,7 @@ export function ProjectsSection() {
                       transition={{ type: "spring", stiffness: 380, damping: 30 }}
                     />
                   )}
-                  <span className="relative">{category}</span>
+                  <span className="relative">{t(categoryKeys[category])}</span>
                 </button>
               );
             })}
@@ -330,7 +368,7 @@ export function ProjectsSection() {
         </motion.div>
 
         {filteredProjects.length === 0 && (
-          <p className="py-12 text-center text-muted-foreground">No projects in this category yet.</p>
+          <p className="py-12 text-center text-muted-foreground">{t("projects.empty")}</p>
         )}
       </div>
     </section>

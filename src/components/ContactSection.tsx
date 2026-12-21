@@ -7,33 +7,35 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { CONTACT_EMAIL, CONTACT_PHONE_DISPLAY, CONTACT_PHONE_TEL, WHATSAPP_URL } from "@/lib/contact";
+import { useLanguage } from "@/i18n/LanguageProvider";
+import { HeadingText } from "@/i18n/HeadingText";
 
-
-
-
+// Labels and the address come from site content keys (contact.label*, contact.address).
 const contactInfo = [
   {
     icon: Mail,
-    label: "Email",
+    labelKey: "contact.labelEmail",
     value: CONTACT_EMAIL,
     href: `mailto:${CONTACT_EMAIL}`,
   },
   {
     icon: Phone,
-    label: "Phone",
+    labelKey: "contact.labelPhone",
     value: CONTACT_PHONE_DISPLAY,
     href: `tel:${CONTACT_PHONE_TEL}`,
   },
   {
     icon: MessageCircle,
-    label: "WhatsApp",
-    value: `Chat on ${CONTACT_PHONE_DISPLAY}`,
+    labelKey: "contact.labelWhatsApp",
+    valuePrefixKey: "contact.whatsappValue",
+    value: CONTACT_PHONE_DISPLAY,
     href: WHATSAPP_URL,
   },
   {
     icon: MapPin,
-    label: "Location",
-    value: "383-24 Oyaguchi, Matsudo, Chiba 270-0005, Japan",
+    labelKey: "contact.labelLocation",
+    valueKey: "contact.address",
+    value: "",
     href: "https://www.google.com/maps/search/?api=1&query=383-24+Oyaguchi,+Matsudo,+Chiba+270-0005,+Japan",
   },
 ];
@@ -49,6 +51,7 @@ export function ContactSection() {
   const isInView = useInView(ref, { once: true, margin: "-100px" });
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const { t, lang } = useLanguage();
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -65,16 +68,17 @@ export function ContactSection() {
       if (!response.ok) throw new Error(result.error || "Unable to send your message.");
 
       toast({
-        title: "Message sent!",
-        description: "Thanks for reaching out. We'll get back to you within 24 hours.",
+        title: t("contact.successTitle"),
+        description: t("contact.successText"),
       });
       form.reset();
     } catch (error) {
       toast({
         variant: "destructive",
-        title: "Message not sent",
+        title: t("contact.errorTitle"),
+        // Server error messages are English; Japanese visitors get the translated message.
         description:
-          error instanceof Error ? error.message : "Please try again, or contact us by email or WhatsApp.",
+          lang === "en" && error instanceof Error ? error.message : t("contact.errorText"),
       });
     } finally {
       setIsSubmitting(false);
@@ -91,17 +95,11 @@ export function ContactSection() {
           transition={{ duration: 0.5 }}
           className="text-center mb-16"
         >
-          <span className="section-eyebrow">
-            Get In Touch
-          </span>
+          <span className="section-eyebrow">{t("contact.eyebrow")}</span>
           <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold mb-6">
-            Let's Build Something{" "}
-            <span className="gradient-text">Amazing</span>
+            <HeadingText prefix="contact" />
           </h2>
-          <p className="text-muted-foreground max-w-2xl mx-auto text-lg">
-            Have a project in mind? We'd love to hear about it. Get in touch and 
-            let's start the conversation.
-          </p>
+          <p className="text-muted-foreground max-w-2xl mx-auto text-lg">{t("contact.subtitle")}</p>
         </motion.div>
 
         <div className="grid lg:grid-cols-2 gap-12">
@@ -112,7 +110,7 @@ export function ContactSection() {
             transition={{ duration: 0.5, delay: 0.1 }}
             className="glass rounded-2xl p-8"
           >
-            <h3 className="font-display text-2xl font-bold mb-6">Send us a message</h3>
+            <h3 className="font-display text-2xl font-bold mb-6">{t("contact.formTitle")}</h3>
             <form onSubmit={handleSubmit} className="space-y-6">
               {/* Honeypot field to catch spam bots; hidden from real visitors */}
               <input
@@ -126,25 +124,25 @@ export function ContactSection() {
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
                   <label htmlFor="name" className="block text-sm font-medium mb-2">
-                    Name
+                    {t("contact.name")}
                   </label>
                   <Input
                     id="name"
                     name="name"
-                    placeholder="John Doe"
+                    placeholder={t("contact.namePlaceholder")}
                     required
                     className="bg-secondary/50"
                   />
                 </div>
                 <div>
                   <label htmlFor="email" className="block text-sm font-medium mb-2">
-                    Email
+                    {t("contact.email")}
                   </label>
                   <Input
                     id="email"
                     name="email"
                     type="email"
-                    placeholder="john@example.com"
+                    placeholder={t("contact.emailPlaceholder")}
                     required
                     className="bg-secondary/50"
                   />
@@ -152,24 +150,24 @@ export function ContactSection() {
               </div>
               <div>
                 <label htmlFor="subject" className="block text-sm font-medium mb-2">
-                  Subject
+                  {t("contact.subject")}
                 </label>
                 <Input
                   id="subject"
                   name="subject"
-                  placeholder="Project Inquiry"
+                  placeholder={t("contact.subjectPlaceholder")}
                   required
                   className="bg-secondary/50"
                 />
               </div>
               <div>
                 <label htmlFor="message" className="block text-sm font-medium mb-2">
-                  Message
+                  {t("contact.message")}
                 </label>
                 <Textarea
                   id="message"
                   name="message"
-                  placeholder="Tell us about your project..."
+                  placeholder={t("contact.messagePlaceholder")}
                   rows={5}
                   required
                   className="bg-secondary/50 resize-none"
@@ -183,10 +181,10 @@ export function ContactSection() {
                 disabled={isSubmitting}
               >
                 {isSubmitting ? (
-                  "Sending..."
+                  t("contact.sending")
                 ) : (
                   <>
-                    Send Message
+                    {t("contact.send")}
                     <Send className="w-5 h-5" />
                   </>
                 )}
@@ -202,16 +200,13 @@ export function ContactSection() {
             className="flex flex-col justify-between"
           >
             <div>
-              <h3 className="font-display text-2xl font-bold mb-6">Contact Information</h3>
-              <p className="text-muted-foreground mb-8">
-                Ready to start your project? Reach out through any of these channels 
-                and we'll respond within 24 hours.
-              </p>
+              <h3 className="font-display text-2xl font-bold mb-6">{t("contact.infoTitle")}</h3>
+              <p className="text-muted-foreground mb-8">{t("contact.infoText")}</p>
 
               <div className="space-y-6">
                 {contactInfo.map((item, index) => (
                   <motion.a
-                    key={item.label}
+                    key={item.labelKey}
                     href={item.href}
                     {...(item.href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })}
                     initial={{ opacity: 0, y: 20 }}
@@ -223,9 +218,13 @@ export function ContactSection() {
                       <item.icon className="w-5 h-5 text-cyan" />
                     </div>
                     <div>
-                      <p className="text-sm text-muted-foreground">{item.label}</p>
+                      <p className="text-sm text-muted-foreground">{t(item.labelKey)}</p>
                       <p className="font-medium group-hover:text-cyan transition-colors">
-                        {item.value}
+                        {item.valueKey
+                          ? t(item.valueKey)
+                          : item.valuePrefixKey
+                            ? `${t(item.valuePrefixKey)}${lang === "ja" ? "" : " "}${item.value}`
+                            : item.value}
                       </p>
                     </div>
                   </motion.a>

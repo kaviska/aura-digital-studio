@@ -1,10 +1,11 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
-import { ArrowDown, ArrowUp, FolderKanban, LogOut, MessageSquare, Pencil, Plus, Trash2, Upload, X } from "lucide-react";
+import { ArrowDown, ArrowUp, FolderKanban, Languages, LogOut, MessageSquare, Pencil, Plus, Trash2, Upload, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MessagesPanel } from "@/components/admin/MessagesPanel";
+import { SiteTextPanel } from "@/components/admin/SiteTextPanel";
 import type { AdminContactMessage } from "@/lib/contact";
 
 type Credential = {
@@ -18,6 +19,8 @@ type Project = {
   id: string;
   title: string;
   description: string;
+  titleJa?: string | null;
+  descriptionJa?: string | null;
   image: string;
   category: string;
   techStack: string[];
@@ -29,6 +32,8 @@ type Project = {
 const emptyProject = (): Omit<Project, "id" | "sortOrder"> => ({
   title: "",
   description: "",
+  titleJa: "",
+  descriptionJa: "",
   image: "",
   category: "Web Apps",
   techStack: [],
@@ -45,7 +50,7 @@ export function AdminDashboard() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
-  const [tab, setTab] = useState<"projects" | "messages">("projects");
+  const [tab, setTab] = useState<"projects" | "messages" | "content">("projects");
   const [inbox, setInbox] = useState<AdminContactMessage[]>([]);
   const unreadCount = inbox.filter((item) => item.status === "new").length;
 
@@ -89,6 +94,8 @@ export function AdminDashboard() {
     setForm({
       title: project.title,
       description: project.description,
+      titleJa: project.titleJa || "",
+      descriptionJa: project.descriptionJa || "",
       image: project.image,
       category: project.category,
       techStack: project.techStack,
@@ -218,10 +225,21 @@ export function AdminDashboard() {
               <span className="ml-2 rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-primary-foreground">{unreadCount}</span>
             )}
           </Button>
+          <Button variant={tab === "content" ? "default" : "ghost"} size="sm" onClick={() => setTab("content")}>
+            <Languages className="mr-2 h-4 w-4" /> Site Text
+          </Button>
         </div>
       </div>
 
-      {tab === "messages" ? (
+      {tab === "content" ? (
+        <div className="container mx-auto px-4 py-8">
+          <div className="mb-6">
+            <h2 className="font-display text-2xl font-bold">Site Text</h2>
+            <p className="text-sm text-muted-foreground">Edit the website's English and Japanese text. Visitors switch language with the EN / 日本語 button.</p>
+          </div>
+          <SiteTextPanel />
+        </div>
+      ) : tab === "messages" ? (
         <div className="container mx-auto px-4 py-8">
           <MessagesPanel messages={inbox} setMessages={setInbox} onError={setMessage} />
           {message && <p className="mt-4 text-sm text-destructive">{message}</p>}
@@ -247,7 +265,14 @@ export function AdminDashboard() {
               <img src={project.image} alt="" className="h-24 w-32 rounded-lg object-cover" />
               <div className="min-w-0 flex-1">
                 <p className="text-xs uppercase tracking-wide text-primary">{project.category}</p>
-                <h3 className="font-display text-lg font-bold">{project.title}</h3>
+                <h3 className="font-display text-lg font-bold">
+                  {project.title}
+                  {project.titleJa && project.descriptionJa ? (
+                    <span className="ml-2 rounded bg-green-500/15 px-1.5 py-0.5 align-middle text-[10px] font-bold text-green-600 dark:text-green-400">JA ✓</span>
+                  ) : (
+                    <span className="ml-2 rounded bg-amber-500/15 px-1.5 py-0.5 align-middle text-[10px] font-bold text-amber-600 dark:text-amber-400">JA missing</span>
+                  )}
+                </h3>
                 <p className="line-clamp-2 text-sm text-muted-foreground">{project.description}</p>
               </div>
               <div className="flex flex-col gap-1">
@@ -268,6 +293,14 @@ export function AdminDashboard() {
             </div>
             <label className="block text-sm font-medium">Name<Input className="mt-2" value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} required /></label>
             <label className="block text-sm font-medium">Description<textarea className="mt-2 flex min-h-28 w-full rounded-md border border-input bg-background px-3 py-2 text-sm" value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} required /></label>
+            <div className="space-y-3 rounded-lg border border-primary/30 bg-primary/5 p-3">
+              <div>
+                <h3 className="text-sm font-semibold">日本語 (Japanese)</h3>
+                <p className="text-xs text-muted-foreground">Shown when visitors switch the site to 日本語. Leave empty to show English.</p>
+              </div>
+              <label className="block text-sm font-medium" lang="ja">Name (Japanese)<Input className="mt-2" lang="ja" value={form.titleJa || ""} onChange={(event) => setForm({ ...form, titleJa: event.target.value })} placeholder={form.title} /></label>
+              <label className="block text-sm font-medium" lang="ja">Description (Japanese)<textarea lang="ja" className="mt-2 flex min-h-28 w-full rounded-md border border-input bg-background px-3 py-2 text-sm" value={form.descriptionJa || ""} onChange={(event) => setForm({ ...form, descriptionJa: event.target.value })} placeholder={form.description} /></label>
+            </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block text-sm font-medium">Category<Input className="mt-2" value={form.category} onChange={(event) => setForm({ ...form, category: event.target.value })} /></label>
               <label className="block text-sm font-medium">Technologies<Input className="mt-2" value={techStackInput} onChange={(event) => setTechStackInput(event.target.value)} placeholder="React, Next, MongoDB" /></label>

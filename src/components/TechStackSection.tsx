@@ -2,10 +2,13 @@ import { motion } from "framer-motion";
 import { useInView } from "framer-motion";
 import { useRef } from "react";
 import { TechSlider } from "@/components/TechSlider";
+import { useLanguage } from "@/i18n/LanguageProvider";
+import { HeadingText } from "@/i18n/HeadingText";
 
 export function TechStackSection() {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
+  const { t } = useLanguage();
 
   return (
     <section id="technologies" className="section-container bg-secondary/30" ref={ref}>
@@ -17,17 +20,11 @@ export function TechStackSection() {
           transition={{ duration: 0.5 }}
           className="text-center mb-12"
         >
-          <span className="section-eyebrow">
-            Our Tech Stack
-          </span>
+          <span className="section-eyebrow">{t("tech.eyebrow")}</span>
           <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold mb-6">
-            Technologies We{" "}
-            <span className="gradient-text">Master</span>
+            <HeadingText prefix="tech" />
           </h2>
-          <p className="text-muted-foreground max-w-2xl mx-auto text-lg">
-            We leverage cutting-edge technologies to build robust, scalable, and 
-            future-proof solutions.
-          </p>
+          <p className="text-muted-foreground max-w-2xl mx-auto text-lg">{t("tech.subtitle")}</p>
         </motion.div>
 
         <TechSlider />

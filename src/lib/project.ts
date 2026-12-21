@@ -12,6 +12,8 @@ export type PublicProject = {
   id: string;
   title: string;
   description: string;
+  titleJa?: string | null;
+  descriptionJa?: string | null;
   image: string;
   category: string;
   techStack: string[];
@@ -23,6 +25,8 @@ export type ProjectDocument = {
   _id?: ObjectId;
   title: string;
   description: string;
+  titleJa?: string | null;
+  descriptionJa?: string | null;
   image: string;
   category: string;
   techStack: string[];
@@ -77,6 +81,8 @@ export function toPublicProject(project: ProjectDocument): PublicProject {
     id: project._id?.toString() || "",
     title: project.title,
     description: project.description,
+    titleJa: project.titleJa || undefined,
+    descriptionJa: project.descriptionJa || undefined,
     image: project.image,
     category: project.category,
     techStack: project.techStack,

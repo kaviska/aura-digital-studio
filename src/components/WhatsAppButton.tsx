@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
 import { CONTACT_PHONE_DISPLAY, WHATSAPP_URL } from "@/lib/contact";
+import { useLanguage } from "@/i18n/LanguageProvider";
 
 function WhatsAppIcon({ className }: { className?: string }) {
   return (
@@ -14,6 +15,7 @@ function WhatsAppIcon({ className }: { className?: string }) {
 /** Floating WhatsApp chat button with a one-time greeting bubble. */
 export function WhatsAppButton() {
   const [showBubble, setShowBubble] = useState(false);
+  const { t } = useLanguage();
 
   useEffect(() => {
     let dismissed = false;
@@ -55,8 +57,8 @@ export function WhatsAppButton() {
             >
               <X className="h-4 w-4" />
             </button>
-            <p className="mb-1 font-semibold">Hi there 👋</p>
-            <p className="mb-3 text-muted-foreground">Have a project in mind? Chat with us on WhatsApp.</p>
+            <p className="mb-1 font-semibold">{t("whatsapp.greeting")}</p>
+            <p className="mb-3 text-muted-foreground">{t("whatsapp.text")}</p>
             <a
               href={WHATSAPP_URL}
               target="_blank"
@@ -64,7 +66,7 @@ export function WhatsAppButton() {
               onClick={dismiss}
               className="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-4 py-2 font-semibold text-white transition-transform hover:scale-105"
             >
-              <WhatsAppIcon className="h-4 w-4" /> Start chat
+              <WhatsAppIcon className="h-4 w-4" /> {t("whatsapp.button")}
             </a>
             <span className="absolute -bottom-2 right-6 h-4 w-4 rotate-45 border-b border-r border-border/60 bg-card" />
           </motion.div>

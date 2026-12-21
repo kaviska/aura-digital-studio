@@ -3,13 +3,15 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X, Moon, Sun, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "@/components/ThemeProvider";
+import { useLanguage } from "@/i18n/LanguageProvider";
+import { LanguageToggle } from "@/i18n/LanguageToggle";
 
 const navLinks = [
-  { name: "Projects", href: "#projects" },
-  { name: "About", href: "#about" },
-  { name: "Services", href: "#services" },
-  { name: "Technologies", href: "#technologies" },
-  { name: "Contact", href: "#contact" },
+  { key: "nav.projects", href: "#projects" },
+  { key: "nav.about", href: "#about" },
+  { key: "nav.services", href: "#services" },
+  { key: "nav.technologies", href: "#technologies" },
+  { key: "nav.contact", href: "#contact" },
 ];
 
 export function Header() {
@@ -17,6 +19,7 @@ export function Header() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("");
   const { theme, setTheme } = useTheme();
+  const { t } = useLanguage();
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 30);
@@ -83,7 +86,7 @@ export function Header() {
               const active = activeSection === link.href;
               return (
                 <a
-                  key={link.name}
+                  key={link.key}
                   href={link.href}
                   className={`relative rounded-full px-4 py-2 text-sm font-medium transition-colors ${
                     active ? "text-foreground" : "text-muted-foreground hover:text-foreground"
@@ -96,13 +99,14 @@ export function Header() {
                       transition={{ type: "spring", stiffness: 380, damping: 30 }}
                     />
                   )}
-                  <span className="relative">{link.name}</span>
+                  <span className="relative">{t(link.key)}</span>
                 </a>
               );
             })}
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <LanguageToggle />
             <Button
               variant="ghost"
               size="icon"
@@ -125,7 +129,7 @@ export function Header() {
 
             <Button variant="hero" size="sm" className="group hidden rounded-full px-5 sm:flex" asChild>
               <a href="#contact">
-                Get Started
+                {t("nav.getStarted")}
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
               </a>
             </Button>
@@ -155,7 +159,7 @@ export function Header() {
               <div className="flex flex-col gap-1 border-t border-border/50 py-4">
                 {navLinks.map((link, index) => (
                   <motion.a
-                    key={link.name}
+                    key={link.key}
                     href={link.href}
                     initial={{ opacity: 0, x: -16 }}
                     animate={{ opacity: 1, x: 0 }}
@@ -167,13 +171,13 @@ export function Header() {
                         : "text-muted-foreground hover:bg-secondary hover:text-foreground"
                     }`}
                   >
-                    {link.name}
+                    {t(link.key)}
                     <ArrowRight className="h-4 w-4 opacity-50" />
                   </motion.a>
                 ))}
                 <Button variant="hero" size="lg" className="mt-3 rounded-xl" asChild>
                   <a href="#contact" onClick={() => setIsMobileMenuOpen(false)}>
-                    Get Started
+                    {t("nav.getStarted")}
                   </a>
                 </Button>
               </div>
